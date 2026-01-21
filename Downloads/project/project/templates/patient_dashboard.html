@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block title %}Patient Dashboard - Hospital Management System{% endblock %}
+
+{% block content %}
+<div class="hero" style="padding: 2rem;">
+    <h1 style="font-size: 2rem;">👤 Patient Dashboard</h1>
+    <p style="font-size: 1rem;">Welcome, {{ patient.name }}</p>
+</div>
+
+<div class="grid grid-3 mb-4">
+    <div class="stat-card">
+        <h3>{{ medications|length }}</h3>
+        <p>Medications</p>
+    </div>
+    <div class="stat-card" style="background: linear-gradient(135deg, var(--success-color), #059669);">
+        <h3>{{ bills|length }}</h3>
+        <p>Bills</p>
+    </div>
+    <div class="stat-card" style="background: linear-gradient(135deg, var(--secondary-color), #db2777);">
+        <h3>{{ issues|length }}</h3>
+        <p>Medical Records</p>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">📋 Personal Details</div>
+    <div class="grid grid-2">
+        <div>
+            <p style="color: var(--text-secondary); margin-bottom: 0.5rem;">Name</p>
+            <p style="color: var(--text-primary); font-weight: 600;">{{ patient.name }}</p>
+        </div>
+        <div>
+            <p style="color: var(--text-secondary); margin-bottom: 0.5rem;">Age</p>
+            <p style="color: var(--text-primary); font-weight: 600;">{{ patient.age }} years</p>
+        </div>
+        <div>
+            <p style="color: var(--text-secondary); margin-bottom: 0.5rem;">Blood Group</p>
+            <p><span class="badge badge-info">{{ patient.blood_group }}</span></p>
+        </div>
+        <div>
+            <p style="color: var(--text-secondary); margin-bottom: 0.5rem;">Contact</p>
+            <p style="color: var(--text-primary); font-weight: 600;">{{ patient.contact }}</p>
+        </div>
+        <div>
+            <p style="color: var(--text-secondary); margin-bottom: 0.5rem;">Email</p>
+            <p style="color: var(--text-primary); font-weight: 600;">{{ patient.user.email }}</p>
+        </div>
+        <div>
+            <p style="color: var(--text-secondary); margin-bottom: 0.5rem;">Address</p>
+            <p style="color: var(--text-primary); font-weight: 600;">{{ patient.address or 'Not specified' }}</p>
+        </div>
+    </div>
+</div>
+
+<div class="grid grid-2 gap-2">
+    <div class="card">
+        <div class="card-header">💊 Medications</div>
+
+        {% if medications %}
+        {% for medication in medications %}
+        <div
+            style="padding: 1rem; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 0.5rem; margin-bottom: 1rem;">
+            <div class="flex justify-between items-center mb-2">
+                <h4 style="color: var(--primary-light); margin: 0;">{{ medication.medicine_name }}</h4>
+                <span class="badge badge-success">Active</span>
+            </div>
+            <p style="color: var(--text-secondary); margin-bottom: 0.5rem;">
+                <strong>Dosage:</strong> {{ medication.dosage }}
+            </p>
+            <p style="color: var(--text-secondary); margin-bottom: 0.5rem;">
+                <strong>Frequency:</strong> {{ medication.frequency }}
+            </p>
+            <p style="color: var(--text-secondary); margin-bottom: 0.5rem;">
+                <strong>Duration:</strong> {{ medication.duration }}
+            </p>
+            {% if medication.notes %}
+            <p style="color: var(--text-secondary); margin-bottom: 0.5rem;">
+                <strong>Notes:</strong> {{ medication.notes }}
+            </p>
+            {% endif %}
+            <p style="color: var(--text-muted); font-size: 0.875rem; margin-top: 0.5rem;">
+                Prescribed by: Dr. {{ medication.doctor.name }} | {{ medication.prescribed_date.strftime('%Y-%m-%d') }}
+            </p>
+        </div>
+        {% endfor %}
+        {% else %}
+        <p style="color: var(--text-muted); font-style: italic;">No medications prescribed yet.</p>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <div class="card-header">🩺 Medical History</div>
+
+        {% if issues %}
+        {% for issue in issues %}
+        <div
+            style="padding: 1rem; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 0.5rem; margin-bottom: 1rem;">
+            <div class="flex justify-between items-center mb-2">
+                <h4 style="color: var(--primary-light); margin: 0;">{{ issue.diagnosis or 'Medical Record' }}</h4>
+                <span
+                    class="badge {% if issue.severity == 'mild' %}badge-success{% elif issue.severity == 'moderate' %}badge-warning{% else %}badge-danger{% endif %}">
+                    {{ issue.severity|capitalize }}
+                </span>
+            </div>
+            <p style="color: var(--text-secondary); margin-bottom: 0.5rem;">
+                <strong>Issue:</strong> {{ issue.issue_description }}
+            </p>
+            <p style="color: var(--text-muted); font-size: 0.875rem; margin-top: 0.5rem;">
+                Recorded by: Dr. {{ issue.doctor.name }} | {{ issue.recorded_date.strftime('%Y-%m-%d') }}
+            </p>
+            <span class="badge {% if issue.status == 'resolved' %}badge-success{% else %}badge-info{% endif %}">
+                {{ issue.status|capitalize }}
+            </span>
+        </div>
+        {% endfor %}
+        {% else %}
+        <p style="color: var(--text-muted); font-style: italic;">No medical records yet.</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card mt-4">
+    <div class="card-header">💰 Bills & Payments</div>
+
+    {% if bills %}
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Description</th>
+                <th>Category</th>
+                <th>Amount</th>
+                <th>Date</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for bill in bills %}
+            <tr>
+                <td>{{ bill.description }}</td>
+                <td><span class="badge badge-info">{{ bill.category|capitalize }}</span></td>
+                <td style="font-weight: 600; color: var(--primary-light);">₹{{ '%.2f'|format(bill.amount) }}</td>
+                <td>{{ bill.created_date.strftime('%Y-%m-%d') }}</td>
+                <td>
+                    <span
+                        class="badge {% if bill.status == 'paid' %}badge-success{% elif bill.status == 'pending' %}badge-warning{% else %}badge-danger{% endif %}">
+                        {{ bill.status|capitalize }}
+                    </span>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="mt-3" style="text-align: right;">
+        <h3 style="color: var(--primary-light);">
+            Total: ₹{{ '%.2f'|format(bills|sum(attribute='amount')) }}
+        </h3>
+    </div>
+    {% else %}
+    <p style="color: var(--text-muted); font-style: italic;">No bills yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

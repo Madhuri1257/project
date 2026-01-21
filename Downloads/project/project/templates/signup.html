@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}Sign Up - Hospital Management System{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 3rem auto;">
+    <div class="card">
+        <div class="card-header text-center">📝 Create Your Account</div>
+
+        <form method="POST" action="{{ url_for('signup') }}" data-validate>
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" class="form-control" id="email" name="email" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" class="form-control" id="password" name="password" required>
+            </div>
+
+            <div class="form-group">
+                <label for="confirm_password">Confirm Password</label>
+                <input type="password" class="form-control" id="confirm_password" name="confirm_password" required>
+            </div>
+
+            <div class="form-group">
+                <label for="role">I am a...</label>
+                <select class="form-control" id="role" name="role" required>
+                    <option value="">Select Role</option>
+                    <option value="patient">Patient</option>
+                    <option value="doctor">Doctor</option>
+                    <option value="admin">Administrator</option>
+                </select>
+            </div>
+
+            <!-- Patient-specific fields -->
+            <div id="patient-fields" style="display: none;">
+                <div class="form-group">
+                    <label for="patient_name">Full Name</label>
+                    <input type="text" class="form-control" id="patient_name" name="name">
+                </div>
+                <div class="form-group">
+                    <label for="age">Age</label>
+                    <input type="number" class="form-control" id="age" name="age" min="1" max="150">
+                </div>
+                <div class="form-group">
+                    <label for="blood_group">Blood Group</label>
+                    <select class="form-control" id="blood_group" name="blood_group">
+                        <option value="">Select Blood Group</option>
+                        <option value="A+">A+</option>
+                        <option value="A-">A-</option>
+                        <option value="B+">B+</option>
+                        <option value="B-">B-</option>
+                        <option value="AB+">AB+</option>
+                        <option value="AB-">AB-</option>
+                        <option value="O+">O+</option>
+                        <option value="O-">O-</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="patient_contact">Contact Number</label>
+                    <input type="tel" class="form-control" id="patient_contact" name="contact">
+                </div>
+                <div class="form-group">
+                    <label for="address">Address</label>
+                    <textarea class="form-control" id="address" name="address"></textarea>
+                </div>
+            </div>
+
+            <!-- Doctor-specific fields -->
+            <div id="doctor-fields" style="display: none;">
+                <div class="form-group">
+                    <label for="doctor_name">Full Name</label>
+                    <input type="text" class="form-control" id="doctor_name" name="name">
+                </div>
+                <div class="form-group">
+                    <label for="specialization">Specialization</label>
+                    <input type="text" class="form-control" id="specialization" name="specialization"
+                        placeholder="e.g., Cardiology, General Physician">
+                </div>
+                <div class="form-group">
+                    <label for="doctor_contact">Contact Number</label>
+                    <input type="tel" class="form-control" id="doctor_contact" name="contact">
+                </div>
+                <div class="form-group">
+                    <label for="license_number">License Number (Optional)</label>
+                    <input type="text" class="form-control" id="license_number" name="license_number">
+                </div>
+            </div>
+
+            <!-- Admin-specific fields -->
+            <div id="admin-fields" style="display: none;">
+                <div class="form-group">
+                    <label for="admin_name">Full Name</label>
+                    <input type="text" class="form-control" id="admin_name" name="name">
+                </div>
+                <div class="form-group">
+                    <label for="admin_contact">Contact Number</label>
+                    <input type="tel" class="form-control" id="admin_contact" name="contact">
+                </div>
+                <div class="form-group">
+                    <label for="department">Department (Optional)</label>
+                    <input type="text" class="form-control" id="department" name="department"
+                        placeholder="e.g., Administration, Reception">
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Create Account</button>
+        </form>
+
+        <p class="text-center mt-3" style="color: var(--text-secondary);">
+            Already have an account?
+            <a href="{{ url_for('login') }}" style="color: var(--primary-light);">Login here</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

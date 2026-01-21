@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block title %}Doctor Dashboard - Hospital Management System{% endblock %}
+
+{% block content %}
+<div class="hero" style="padding: 2rem;">
+    <h1 style="font-size: 2rem;">👨‍⚕️ Doctor Dashboard</h1>
+    <p style="font-size: 1rem;">Manage patient consultations and prescriptions</p>
+</div>
+
+<div class="grid grid-3 mb-4">
+    <div class="stat-card">
+        <h3>{{ patients|length }}</h3>
+        <p>Total Patients</p>
+    </div>
+    <div class="stat-card" style="background: linear-gradient(135deg, var(--success-color), #059669);">
+        <h3>{{ doctor.name }}</h3>
+        <p>{{ doctor.specialization }}</p>
+    </div>
+    <div class="stat-card" style="background: linear-gradient(135deg, var(--secondary-color), #db2777);">
+        <h3>Active</h3>
+        <p>Status</p>
+    </div>
+</div>
+
+<div class="grid grid-2 gap-2">
+    <div class="card">
+        <div class="flex justify-between items-center mb-3">
+            <div class="card-header" style="margin-bottom: 0;">📋 Patient List</div>
+        </div>
+
+        <div class="form-group">
+            <input type="text" id="searchPatients" class="form-control" placeholder="🔍 Search patients..."
+                onkeyup="searchTable('searchPatients', 'patientsTable')">
+        </div>
+
+        <table class="table" id="patientsTable">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Age</th>
+                    <th>Blood Group</th>
+                    <th>Contact</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for patient in patients %}
+                <tr style="cursor: pointer;" onclick="selectPatient({{ patient.id }}, '{{ patient.name }}')">
+                    <td>{{ patient.name }}</td>
+                    <td>{{ patient.age }}</td>
+                    <td><span class="badge badge-info">{{ patient.blood_group }}</span></td>
+                    <td>{{ patient.contact }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <div class="card-header">💊 Quick Actions</div>
+
+        <button onclick="openModal('medicationModal')" class="btn btn-success mb-2" style="width: 100%;">
+            + Add Medication
+        </button>
+
+        <button onclick="openModal('issueModal')" class="btn btn-primary" style="width: 100%;">
+            + Record Patient Issue
+        </button>
+
+        <div class="mt-4" id="selectedPatientInfo">
+            <p style="color: var(--text-muted); font-style: italic;">
+                Click on a patient to select them for quick actions
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- Add Medication Modal -->
+<div id="medicationModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>💊 Add Medication</h3>
+            <button class="modal-close" onclick="closeModal('medicationModal')">&times;</button>
+        </div>
+        <form method="POST" action="{{ url_for('add_medication') }}">
+            <div class="form-group">
+                <label>Patient</label>
+                <select class="form-control" name="patient_id" id="medicationPatient" required>
+                    <option value="">Select Patient</option>
+                    {% for patient in patients %}
+                    <option value="{{ patient.id }}">{{ patient.name }} (Age: {{ patient.age }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Medicine Name</label>
+                <input type="text" class="form-control" name="medicine_name" required>
+            </div>
+            <div class="form-group">
+                <label>Dosage</label>
+                <input type="text" class="form-control" name="dosage" placeholder="e.g., 500mg" required>
+            </div>
+            <div class="form-group">
+                <label>Frequency</label>
+                <input type="text" class="form-control" name="frequency" placeholder="e.g., 3 times daily" required>
+            </div>
+            <div class="form-group">
+                <label>Duration</label>
+                <input type="text" class="form-control" name="duration" placeholder="e.g., 7 days" required>
+            </div>
+            <div class="form-group">
+                <label>Notes</label>
+                <textarea class="form-control" name="notes" placeholder="Additional instructions..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-success">Add Medication</button>
+        </form>
+    </div>
+</div>
+
+<!-- Add Issue Modal -->
+<div id="issueModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>📝 Record Patient Issue</h3>
+            <button class="modal-close" onclick="closeModal('issueModal')">&times;</button>
+        </div>
+        <form method="POST" action="{{ url_for('add_issue') }}">
+            <div class="form-group">
+                <label>Patient</label>
+                <select class="form-control" name="patient_id" id="issuePatient" required>
+                    <option value="">Select Patient</option>
+                    {% for patient in patients %}
+                    <option value="{{ patient.id }}">{{ patient.name }} (Age: {{ patient.age }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Issue Description</label>
+                <textarea class="form-control" name="issue_description" required
+                    placeholder="Describe the patient's symptoms or complaints..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>Diagnosis</label>
+                <textarea class="form-control" name="diagnosis" placeholder="Your diagnosis..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>Severity</label>
+                <select class="form-control" name="severity" required>
+                    <option value="mild">Mild</option>
+                    <option value="moderate">Moderate</option>
+                    <option value="severe">Severe</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Record Issue</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    let selectedPatientId = null;
+    let selectedPatientName = '';
+
+    function selectPatient(patientId, patientName) {
+        selectedPatientId = patientId;
+        selectedPatientName = patientName;
+
+        document.getElementById('selectedPatientInfo').innerHTML = `
+        <div style="padding: 1rem; background: rgba(99, 102, 241, 0.1); border-radius: 0.5rem; border: 1px solid var(--primary-color);">
+            <p style="color: var(--primary-light); font-weight: 600; margin-bottom: 0.5rem;">
+                Selected Patient
+            </p>
+            <p style="color: var(--text-primary); font-size: 1.1rem; margin: 0;">
+                ${patientName}
+            </p>
+        </div>
+    `;
+
+        // Pre-select in modals
+        document.getElementById('medicationPatient').value = patientId;
+        document.getElementById('issuePatient').value = patientId;
+    }
+</script>
+{% endblock %}

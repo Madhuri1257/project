@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Welcome - Hospital Management System{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <h1>Welcome to HealthCare+</h1>
+    <p>Comprehensive Hospital Management System</p>
+    <div class="flex gap-2 justify-center mt-4">
+        <a href="{{ url_for('login') }}" class="btn btn-primary">Get Started</a>
+        <a href="{{ url_for('signup') }}" class="btn btn-secondary">Create Account</a>
+    </div>
+</div>
+
+<div class="grid grid-3">
+    <div class="card">
+        <div class="card-header">🏥 For Patients</div>
+        <p style="color: var(--text-secondary);">
+            Access your medical records, view prescriptions, check bills, and manage your healthcare journey.
+        </p>
+    </div>
+
+    <div class="card">
+        <div class="card-header">👨‍⚕️ For Doctors</div>
+        <p style="color: var(--text-secondary);">
+            Manage patient records, prescribe medications, record diagnoses, and track treatment progress.
+        </p>
+    </div>
+
+    <div class="card">
+        <div class="card-header">⚙️ For Administrators</div>
+        <p style="color: var(--text-secondary);">
+            Manage patient registrations, handle administrative tasks, and oversee hospital operations.
+        </p>
+    </div>
+</div>
+
+<div class="card mt-4">
+    <div class="card-header">🌟 Key Features</div>
+    <div class="grid grid-2 mt-3">
+        <div>
+            <h3 style="color: var(--primary-light); margin-bottom: 0.5rem;">🔐 Secure Authentication</h3>
+            <p style="color: var(--text-secondary);">Role-based access control ensures data security and privacy.</p>
+        </div>
+        <div>
+            <h3 style="color: var(--primary-light); margin-bottom: 0.5rem;">📊 Comprehensive Records</h3>
+            <p style="color: var(--text-secondary);">Complete patient medical history and treatment records.</p>
+        </div>
+        <div>
+            <h3 style="color: var(--primary-light); margin-bottom: 0.5rem;">💊 Medication Tracking</h3>
+            <p style="color: var(--text-secondary);">Digital prescription management and medication history.</p>
+        </div>
+        <div>
+            <h3 style="color: var(--primary-light); margin-bottom: 0.5rem;">💰 Billing Management</h3>
+            <p style="color: var(--text-secondary);">Transparent billing and payment tracking system.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

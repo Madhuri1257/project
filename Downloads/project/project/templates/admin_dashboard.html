@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Hospital Management System{% endblock %}
+
+{% block content %}
+<div class="hero" style="padding: 2rem;">
+    <h1 style="font-size: 2rem;">⚙️ Administrator Dashboard</h1>
+    <p style="font-size: 1rem;">Manage patient records and hospital operations</p>
+</div>
+
+<div class="grid grid-3 mb-4">
+    <div class="stat-card">
+        <h3>{{ patients|length }}</h3>
+        <p>Total Patients</p>
+    </div>
+    <div class="stat-card" style="background: linear-gradient(135deg, var(--success-color), #059669);">
+        <h3>{{ patients|selectattr('user')|list|length }}</h3>
+        <p>Active Accounts</p>
+    </div>
+    <div class="stat-card" style="background: linear-gradient(135deg, var(--secondary-color), #db2777);">
+        <h3>100%</h3>
+        <p>System Health</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="flex justify-between items-center mb-3">
+        <div class="card-header" style="margin-bottom: 0;">👥 Patient Management</div>
+        <button onclick="openModal('addPatientModal')" class="btn btn-success">+ Add Patient</button>
+    </div>
+
+    <div class="form-group">
+        <input type="text" id="searchInput" class="form-control"
+            placeholder="🔍 Search patients by name, contact, or blood group..."
+            onkeyup="searchTable('searchInput', 'patientsTable')">
+    </div>
+
+    <table class="table" id="patientsTable">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Age</th>
+                <th>Blood Group</th>
+                <th>Contact</th>
+                <th>Email</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for patient in patients %}
+            <tr>
+                <td>{{ patient.name }}</td>
+                <td>{{ patient.age }}</td>
+                <td><span class="badge badge-info">{{ patient.blood_group }}</span></td>
+                <td>{{ patient.contact }}</td>
+                <td>{{ patient.user.email }}</td>
+                <td>
+                    <button onclick="openModal('editModal{{ patient.id }}')"
+                        class="btn btn-sm btn-primary">Edit</button>
+                    <form method="POST" action="{{ url_for('delete_patient', patient_id=patient.id) }}"
+                        style="display: inline;" onsubmit="return confirmDelete('Delete patient {{ patient.name }}?')">
+                        <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+
+            <!-- Edit Modal for each patient -->
+            <div id="editModal{{ patient.id }}" class="modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>Edit Patient: {{ patient.name }}</h3>
+                        <button class="modal-close" onclick="closeModal('editModal{{ patient.id }}')">&times;</button>
+                    </div>
+                    <form method="POST" action="{{ url_for('edit_patient', patient_id=patient.id) }}">
+                        <div class="form-group">
+                            <label>Name</label>
+                            <input type="text" class="form-control" name="name" value="{{ patient.name }}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Age</label>
+                            <input type="number" class="form-control" name="age" value="{{ patient.age }}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Blood Group</label>
+                            <select class="form-control" name="blood_group" required>
+                                <option value="A+" {% if patient.blood_group=='A+' %}selected{% endif %}>A+</option>
+                                <option value="A-" {% if patient.blood_group=='A-' %}selected{% endif %}>A-</option>
+                                <option value="B+" {% if patient.blood_group=='B+' %}selected{% endif %}>B+</option>
+                                <option value="B-" {% if patient.blood_group=='B-' %}selected{% endif %}>B-</option>
+                                <option value="AB+" {% if patient.blood_group=='AB+' %}selected{% endif %}>AB+</option>
+                                <option value="AB-" {% if patient.blood_group=='AB-' %}selected{% endif %}>AB-</option>
+                                <option value="O+" {% if patient.blood_group=='O+' %}selected{% endif %}>O+</option>
+                                <option value="O-" {% if patient.blood_group=='O-' %}selected{% endif %}>O-</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Contact</label>
+                            <input type="tel" class="form-control" name="contact" value="{{ patient.contact }}"
+                                required>
+                        </div>
+                        <div class="form-group">
+                            <label>Address</label>
+                            <textarea class="form-control" name="address">{{ patient.address }}</textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Add Patient Modal -->
+<div id="addPatientModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Add New Patient</h3>
+            <button class="modal-close" onclick="closeModal('addPatientModal')">&times;</button>
+        </div>
+        <form method="POST" action="{{ url_for('add_patient') }}">
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" class="form-control" name="email" required>
+            </div>
+            <div class="form-group">
+                <label>Password (Default: patient123)</label>
+                <input type="password" class="form-control" name="password" value="patient123">
+            </div>
+            <div class="form-group">
+                <label>Name</label>
+                <input type="text" class="form-control" name="name" required>
+            </div>
+            <div class="form-group">
+                <label>Age</label>
+                <input type="number" class="form-control" name="age" required>
+            </div>
+            <div class="form-group">
+                <label>Blood Group</label>
+                <select class="form-control" name="blood_group" required>
+                    <option value="">Select Blood Group</option>
+                    <option value="A+">A+</option>
+                    <option value="A-">A-</option>
+                    <option value="B+">B+</option>
+                    <option value="B-">B-</option>
+                    <option value="AB+">AB+</option>
+                    <option value="AB-">AB-</option>
+                    <option value="O+">O+</option>
+                    <option value="O-">O-</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Contact</label>
+                <input type="tel" class="form-control" name="contact" required>
+            </div>
+            <div class="form-group">
+                <label>Address</label>
+                <textarea class="form-control" name="address"></textarea>
+            </div>
+            <button type="submit" class="btn btn-success">Add Patient</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
